@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Real-Time Soft Shadows | Yuk-Kit Hou</title>
+  <meta name="description" content="Interactive comparisons of PCF, PCSS, disk sampling and adaptive depth bias in four OpenGL scenes. A Visual Computing and Interaction project at Peking University.">
+  <meta property="og:title" content="Real-Time Soft Shadows">
+  <meta property="og:description" content="Compare the shadows of a white oak, a teapot, a bunny and a sports car.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="static/images/final_tree_soft_pcss.png">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/index.js"></script>
+</head>
+<body>
+  <main id="main-content">
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">Real-Time Soft Shadows</h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://oscarhouhyk.github.io/Oscarhouhyk/">Yuk-Kit Hou</a></span>
+              <span class="affiliation">Peking University</span>
+            </div>
+            <p class="course">Visual Computing and Interaction <span>·</span> Final Project <span>·</span> Fall 2024</p>
+            <div class="publication-links">
+              <a href="report.pdf" class="external-link button is-normal is-rounded is-dark" type="application/pdf">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h6"/></svg>
+                Report (中文)
+              </a>
+              <a href="https://github.com/Oscarhouhyk/vcx2024-Final-Project" class="external-link button is-normal is-rounded is-dark">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>
+                Code
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero teaser" aria-label="Hard shadows and percentage-closer soft shadows">
+    <div class="container is-max-desktop">
+      <figure id="showcase" data-scene="tree">
+        <div class="toolbar">
+          <div class="scenes" role="group" aria-label="Scene">
+            <button type="button" data-choice="tree" aria-pressed="true">White oak</button>
+            <button type="button" data-choice="teapot" aria-pressed="false">Teapot</button>
+          </div>
+          <button class="zoom" type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5M7.5 10.5h6M10.5 7.5v6"/></svg><span>Zoom</span></button>
+        </div>
+        <div class="pair">
+          <div class="render">
+            <img width="724" height="742" fetchpriority="high" src="static/images/final_tree_hard.png" alt="White oak with hard-edged leaf shadows">
+            <span class="label left">Hard shadow</span>
+          </div>
+          <div class="render">
+            <img width="724" height="742" fetchpriority="high" src="static/images/final_tree_soft_pcss.png" alt="White oak with a soft penumbra around the canopy shadow">
+            <span class="label left">PCSS</span>
+          </div>
+        </div>
+        <figcaption class="subtitle" aria-live="polite">The shadow stays sharp near the trunk and softens toward the tips of the branches.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="hero is-light section">
+    <div class="container prose">
+      <h2 class="title is-3">Contact-hardening shadows</h2>
+      <p>Percentage-closer filtering (PCF) averages depth comparisons across a disk on the shadow map. A fixed disk softens every edge by the same amount. Percentage-closer soft shadows (PCSS) vary the disk radius with the distance between the blocker and the surface receiving the shadow.</p>
+      <div class="equation">
+        <math display="block" aria-label="Penumbra width equals light width times the difference between receiver and blocker depths divided by blocker depth">
+          <msub><mi>w</mi><mtext>penumbra</mtext></msub><mo>=</mo>
+          <msub><mi>w</mi><mtext>light</mtext></msub><mo>·</mo>
+          <mfrac><mrow><msub><mi>d</mi><mtext>receiver</mtext></msub><mo>−</mo><msub><mi>d</mi><mtext>blocker</mtext></msub></mrow><msub><mi>d</mi><mtext>blocker</mtext></msub></mfrac>
+        </math>
+      </div>
+      <p>The shader first searches for blockers and averages their depths. It then estimates the penumbra width and uses that estimate to set the PCF radius for each fragment.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="radius-title">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3" id="radius-title">Filter radius</h2>
+      <p class="intro">Increasing the PCF radius from 5 to 20 spreads the transition from light to shade over a wider area. Drag each divider across the shadow to compare the two settings.</p>
+      <div class="pair">
+
+          <figure class="experiment" style="--focus:78% 73%">
+            <div class="figure-head"><h3>Bunny</h3><button class="zoom" type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5M7.5 10.5h6M10.5 7.5v6"/></svg><span>Zoom</span></button></div>
+            <div class="wipe">
+              <img src="static/images/final_bunny_soft_pcf_uni_radiu20.png" width="724" height="742" loading="lazy" alt="Bunny, Radius 20">
+              <div class="before"><img src="static/images/final_bunny_soft_pcf_uni_radiu05.png" width="724" height="742" loading="lazy" alt="Bunny, Radius 5"></div>
+              <span class="label left">Radius 5</span><span class="label right">Radius 20</span>
+              <span class="divider" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="m15 14-6 6 6 6m10-12 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <input id="bunny" type="range" min="0" max="100" value="50" aria-label="Bunny. Reveal more of Radius 5 or Radius 20">
+            </div>
+            <figcaption>The larger filter softens the outline of the ears.</figcaption>
+          </figure>
+
+          <figure class="experiment" style="--focus:60% 63%">
+            <div class="figure-head"><h3>Sports car</h3><button class="zoom" type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5M7.5 10.5h6M10.5 7.5v6"/></svg><span>Zoom</span></button></div>
+            <div class="wipe">
+              <img src="static/images/final_car_soft_pcf_poi_radiu20.png" width="724" height="742" loading="lazy" alt="Sports car, Radius 20">
+              <div class="before"><img src="static/images/final_car_soft_pcf_poi_radiu05.png" width="724" height="742" loading="lazy" alt="Sports car, Radius 5"></div>
+              <span class="label left">Radius 5</span><span class="label right">Radius 20</span>
+              <span class="divider" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="m15 14-6 6 6 6m10-12 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <input id="car" type="range" min="0" max="100" value="50" aria-label="Sports car. Reveal more of Radius 5 or Radius 20">
+            </div>
+            <figcaption>The straight edge below the door shows the change in penumbra width.</figcaption>
+          </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero is-light section" aria-labelledby="sampling-title">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3" id="sampling-title">Sampling and depth bias</h2>
+      <p class="intro">The sampling pattern affects the grain along a soft edge. Depth bias reduces self-shadowing, but a large offset can erase part of the shadow.</p>
+      <div class="pair">
+
+          <figure class="experiment" style="--focus:39% 14%">
+            <div class="figure-head"><h3>Disk sampling</h3><button class="zoom" type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5M7.5 10.5h6M10.5 7.5v6"/></svg><span>Zoom</span></button></div>
+            <div class="wipe">
+              <img src="static/images/final_teapot_soft_pcf_poi_radiu20.png" width="724" height="742" loading="lazy" alt="Disk sampling, Poisson">
+              <div class="before"><img src="static/images/final_teapot_soft_pcf_uni_radiu20.png" width="724" height="742" loading="lazy" alt="Disk sampling, Uniform"></div>
+              <span class="label left">Uniform</span><span class="label right">Poisson</span>
+              <span class="divider" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="m15 14-6 6 6 6m10-12 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <input id="sampling" type="range" min="0" max="100" value="50" aria-label="Disk sampling. Reveal more of Uniform or Poisson">
+            </div>
+            <figcaption>Both sampling presets use a radius of 20. Zoom in on the shadow under the lid knob to compare the grain.</figcaption>
+          </figure>
+
+          <figure class="experiment" style="--focus:34% 42%">
+            <div class="figure-head"><h3>Adaptive bias</h3><button class="zoom" type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5M7.5 10.5h6M10.5 7.5v6"/></svg><span>Zoom</span></button></div>
+            <div class="wipe">
+              <img src="static/images/final_tree_soft_bias010.png" width="724" height="742" loading="lazy" alt="Adaptive bias, Bias 0.10">
+              <div class="before"><img src="static/images/final_tree_soft_bias002.png" width="724" height="742" loading="lazy" alt="Adaptive bias, Bias 0.02"></div>
+              <span class="label left">Bias 0.02</span><span class="label right">Bias 0.10</span>
+              <span class="divider" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="m15 14-6 6 6 6m10-12 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <input id="bias" type="range" min="0" max="100" value="50" aria-label="Adaptive bias. Reveal more of Bias 0.02 or Bias 0.10">
+            </div>
+            <figcaption>The offset scales with the filter footprint and shadow-map resolution. Increasing the multiplier lightens the fine shadows between leaves.</figcaption>
+          </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose">
+      <h2 class="title is-3">Real-time rendering</h2>
+      <p>The OpenGL renderer extends shadow mapping in the VCX Lab framework. The scenes ran at <strong>30+ FPS</strong> in the course experiments. The shader uses 50 samples per PCF evaluation and a 4096 × 4096 shadow map.</p>
+      <details>
+        <summary>Renderer controls</summary>
+        <div class="controls">
+          <img src="static/images/ui.png" width="297" height="447" alt="ImGui controls for the teapot scene" loading="lazy">
+          <div>
+            <p>The ImGui panel switches between hard shadows, PCF and PCSS. It also controls ambient light, disk sampling, bias and filter radius. The zoom tool reveals local changes along the shadow boundary.</p>
+            <p>Build the project with <code>xmake</code> and launch the renderer with <code>xmake run lab3</code>.</p>
+            <a href="https://github.com/Oscarhouhyk/vcx2024-Final-Project/blob/main/src/VCX/Labs/3-Rendering/shaders/phong-shadow.frag">View the fragment shader ↗</a>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+  </main>
+
+  <footer class="footer">
+    <div class="content has-text-centered">
+      <p>Course reference · <a href="https://www.bilibili.com/video/BV1YK4y1T7yY/">GAMES202: High-Quality Real-Time Rendering</a></p>
+      <p>Adapted from the <a href="https://eliahuhorwitz.github.io/Academic-project-page-template/">Academic Project Page Template</a> by Eliahu Horwitz and <a href="https://nerfies.github.io/">Nerfies</a>.<br>
+      Page layout and interactive comparisons licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
