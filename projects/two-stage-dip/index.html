@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>It Takes Two to Better Denoise | Yuk-Kit Hou</title>
+  <meta name="description" content="Two-stage denoising with Deep Image Prior. Compare reconstructions, replay the optimization and explore inpainting and super-resolution results.">
+  <meta property="og:title" content="It Takes Two to Better Denoise">
+  <meta property="og:description" content="Separating noise removal from detail recovery with Deep Image Prior.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="static/images/f16-two.jpeg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/index.js"></script>
+</head>
+<body>
+  <main id="main-content">
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">It Takes Two to Better Denoise</h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Yongqian Peng</span><span class="author-block"><a href="https://oscarhouhyk.github.io/Oscarhouhyk/">Yuk-Kit Hou</a></span><span class="author-block">Yue Tan</span>
+              <span class="affiliation">Peking University</span>
+            </div>
+            <p class="course">Computer Vision <span>·</span> Final Project <span>·</span> Fall 2024</p>
+            <p class="origin">Building on <a href="https://openaccess.thecvf.com/content_cvpr_2018/papers/Ulyanov_Deep_Image_Prior_CVPR_2018_paper.pdf">Deep Image Prior</a> (Ulyanov et al., CVPR 2018) and the authors’ <a href="https://github.com/DmitryUlyanov/deep-image-prior">GitHub code</a>, we reproduced results for denoising, inpainting, and super-resolution. For denoising, we added total variation regularization in the first stage and removed it in the second to recover fine detail.</p>
+            <div class="publication-links">
+              <a href="report.pdf" class="external-link button is-normal is-rounded is-dark" type="application/pdf">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h6"/></svg>
+                Report
+              </a>
+              <a href="https://github.com/Oscarhouhyk/Computer-Vision-24Fall-Course-Project" class="external-link button is-normal is-rounded is-dark">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>
+                Our code
+              </a>
+              <a href="#iterations" class="button is-dark"><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3L17 10 5 17Z"/></svg>Iterations</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="teaser" aria-label="Denoising results">
+    <div class="container">
+      <div class="toolbar">
+        <div class="scenes" role="group" aria-label="Image">
+          <button aria-pressed="true" data-scene="f16">F16</button>
+          <button aria-pressed="false" data-scene="gadgets">Gadgets</button>
+        </div>
+        <label class="reference"><input id="clean" type="checkbox"> Show reference</label>
+      </div>
+      <div id="comparison" class="triplet" role="group" tabindex="0" aria-label="Matched crops. Use the arrow keys to move the highlighted region.">
+        <figure>
+          <figcaption><strong>Noisy input</strong><span></span></figcaption>
+          <div class="sample"><img src="static/images/f16-noisy.png" alt="F16 · Noisy input"><i></i></div>
+          <div class="detail" aria-hidden="true"><img src="static/images/f16-noisy.png" alt=""></div>
+        </figure>
+        <figure>
+          <figcaption><strong>DIP</strong><span>29.57 dB</span></figcaption>
+          <div class="sample"><img src="static/images/f16-dip.jpeg" alt="F16 · DIP"><i></i></div>
+          <div class="detail" aria-hidden="true"><img src="static/images/f16-dip.jpeg" alt=""></div>
+        </figure>
+        <figure>
+          <figcaption><strong>Two-stage DIP</strong><span>30.45 dB</span></figcaption>
+          <div class="sample"><img src="static/images/f16-two.jpeg" alt="F16 · Two-stage DIP"><i></i></div>
+          <div class="detail" aria-hidden="true"><img src="static/images/f16-two.jpeg" alt=""></div>
+        </figure>
+      </div>
+      <p class="hint">Move or tap anywhere on an image to compare the same detail at 3× magnification.</p>
+      <p class="finding" aria-live="polite">On <span id="scene-name">F16</span>, two-stage DIP raises the best PSNR by <b id="gain">0.88 dB</b>.</p>
+      <p class="note">Scores show each method’s best PSNR. A higher peak signal-to-noise ratio indicates a closer match to the reference. <a id="fig" href="report.pdf#page=1">Fig. 1</a></p>
+    </div>
+  </section>
+
+  <section class="section hero is-light" id="iterations">
+    <div class="container">
+      <h2 class="title is-3">Denoising in two stages</h2>
+      <p class="intro">DIP fits an untrained convolutional network to a single noisy image. Stopping early leaves fine textures blurred. As optimization continues, the network begins to reproduce the noise along with those textures.</p>
+      <p class="intro">We use total variation (TV) to suppress noise during the first third of optimization. We then remove the penalty and let DIP refine the image. Watch the lettering on the aircraft and the ridges below it as the second stage begins.</p>
+      <div class="replay">
+        <div class="pair">
+          <figure><figcaption>DIP</figcaption><div class="frame" role="img" aria-label="DIP at iteration 1200"><img src="static/images/f16-dip-steps.png" alt=""></div></figure>
+          <figure><figcaption>Two-stage DIP</figcaption><div class="frame" role="img" aria-label="Two-stage DIP at iteration 1200"><img src="static/images/f16-two-steps.png" alt=""></div></figure>
+        </div>
+        <div class="playback">
+          <button class="button is-dark" id="play"><span aria-hidden="true">▶</span><span>Play</span></button>
+          <div><output for="step" id="iteration">Iteration 1,200</output><span id="phase">Stage 2 · TV off</span></div>
+        </div>
+        <input type="range" id="step" min="0" max="2800" step="400" value="1200" aria-label="F16 iteration">
+        <div class="ticks" aria-hidden="true"><span>0</span><span>400</span><span>800</span><span>1200</span><span>1600</span><span>2000</span><span>2400</span><span>2800</span></div>
+      </div>
+      <p class="note">F16 reconstructions at 400-iteration intervals from <a href="report.pdf#page=1">Fig. 1a</a> and <a href="report.pdf#page=2">Fig. 2a</a>.</p>
+      <details class="method">
+        <summary>Optimization objective and TV loss</summary>
+        <p>A randomly initialized network maps a random code to an image. For denoising, DIP uses a mean squared error loss to fit the noisy observation. The first stage adds a smoothness penalty to that fit.</p>
+        <math display="block" aria-label="Minimize over u, one half the squared L2 norm of u minus u zero, plus lambda times total variation of u">
+          <munder><mo>min</mo><mi>u</mi></munder>
+          <mfrac><mn>1</mn><mn>2</mn></mfrac>
+          <msubsup><mrow><mo>‖</mo><mi>u</mi><mo>−</mo><msub><mi>u</mi><mn>0</mn></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+          <mo>+</mo><mi>λ</mi><mi mathvariant="normal">TV</mi><mrow><mo>(</mo><mi>u</mi><mo>)</mo></mrow>
+        </math>
+        <p>Here <i>u</i> is the reconstruction, <i>u</i><sub>0</sub> is the noisy input, and λ controls the trade-off between fidelity and smoothness. TV sums absolute differences between neighboring pixels in both directions.</p>
+        <math display="block" aria-label="Total variation is the sum of absolute vertical and horizontal differences">
+          <mi mathvariant="normal">TV</mi><mrow><mo>(</mo><mi>u</mi><mo>)</mo></mrow><mo>=</mo>
+          <munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder>
+          <mrow><mo>(</mo><mo>|</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>|</mo>
+          <mo>+</mo><mo>|</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>|</mo><mo>)</mo></mrow>
+        </math>
+        <p>In the second stage, we pass the denoised image to standard DIP with λ set to zero. <a href="report.pdf#page=3">§4</a> · <a href="report.pdf#page=5">§7.2</a></p>
+      </details>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="title is-3">PSNR during optimization</h2>
+      <p class="intro">On both images, standard DIP peaks within the first 1,000 iterations. With TV regularization, PSNR initially levels off, then climbs sharply when the penalty is removed. The two-stage method reaches a higher peak on both images.</p>
+      <div class="legend"><span>DIP</span><span>Two-stage DIP</span></div>
+      <div class="pair plots">
+        <figure><img loading="lazy" src="static/images/f16-psnr.png" alt="PSNR curves for F16 over 3,000 iterations"><figcaption>F16 <span>29.57 → 30.45 dB</span></figcaption></figure>
+        <figure><img loading="lazy" src="static/images/gadgets-psnr.png" alt="PSNR curves for Gadgets over 3,000 iterations"><figcaption>Gadgets <span>32.02 → 32.62 dB</span></figcaption></figure>
+      </div>
+      <p class="note">Curves from <a href="report.pdf#page=6">Fig. 11</a>. Best PSNR values from <a href="report.pdf#page=1">Fig. 1</a> and <a href="report.pdf#page=9">Fig. A4</a>.</p>
+    </div>
+  </section>
+
+  <section class="section hero is-light">
+    <div class="container">
+      <h2 class="title is-3">Super-resolution with DIP</h2>
+      <p class="intro">We reproduced the zebra experiment and tested DIP on a bird we filmed in flight. Compare the stripes on the zebra’s back and the feather tips along the wing. DIP achieved higher PSNR than bicubic interpolation on both images.</p>
+      <div class="triplet sr">
+        <figure><img loading="lazy" src="static/images/zebra-reference.jpeg" alt="Zebra · Reference"><figcaption><strong>Zebra</strong><span>Reference</span></figcaption></figure>
+        <figure><img loading="lazy" src="static/images/zebra-bicubic.jpeg" alt="Zebra · Bicubic"><figcaption><strong>Bicubic</strong><span>23.10 dB</span></figcaption></figure>
+        <figure><img loading="lazy" src="static/images/zebra-dip.jpeg" alt="Zebra · DIP"><figcaption><strong>DIP</strong><span>24.08 dB</span></figcaption></figure>
+      </div>
+      <div class="triplet sr">
+        <figure><img loading="lazy" src="static/images/bird-reference.jpeg" alt="Bird · Reference"><figcaption><strong>Bird</strong><span>Reference</span></figcaption></figure>
+        <figure><img loading="lazy" src="static/images/bird-bicubic.jpeg" alt="Bird · Bicubic"><figcaption><strong>Bicubic</strong><span>26.65 dB</span></figcaption></figure>
+        <figure><img loading="lazy" src="static/images/bird-dip.jpeg" alt="Bird · DIP"><figcaption><strong>DIP</strong><span>28.03 dB</span></figcaption></figure>
+      </div>
+      <p class="note">Super-resolution results from <a href="report.pdf#page=4">Fig. 5</a> and <a href="report.pdf#page=5">Fig. 10</a>.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="title is-3">Inpainting with DIP</h2>
+      <p class="intro">We masked a pedestrian in a photograph we took. After 3,000 iterations, DIP extends the colonnade into the missing region. The reconstructed hillside loses some of its finer texture.</p>
+      <figure class="scenery">
+        <div class="scene-labels"><span>Original</span><span>Masked input</span><span>DIP</span></div>
+        <div class="photo"><img loading="lazy" src="static/images/scenery.png" alt="The original photograph, a mask covering a pedestrian, and the restored walkway"></div>
+        <img loading="lazy" src="static/images/scenery-steps.png" alt="The scene develops from random noise to a detailed reconstruction over eight snapshots, from iteration 0 to 2,800.">
+        <figcaption class="note">Inpainting result and progress from <a href="report.pdf#page=5">Fig. 9</a> and <a href="report.pdf#page=10">Fig. A5</a>.</figcaption>
+      </figure>
+    </div>
+  </section>
+  </main>
+  <footer class="footer">
+    <div class="content has-text-centered">
+      <p>Dmitry Ulyanov, Andrea Vedaldi, and Victor Lempitsky.<br>
+      <a href="https://openaccess.thecvf.com/content_cvpr_2018/papers/Ulyanov_Deep_Image_Prior_CVPR_2018_paper.pdf">Deep Image Prior</a>. CVPR 2018 · <a href="https://github.com/DmitryUlyanov/deep-image-prior">Official code</a></p>
+      <p>Adapted from the <a href="https://eliahuhorwitz.github.io/Academic-project-page-template/">Academic Project Page Template</a> by Eliahu Horwitz and <a href="https://nerfies.github.io/">Nerfies</a>.<br>
+      Page layout and interactive comparisons licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
