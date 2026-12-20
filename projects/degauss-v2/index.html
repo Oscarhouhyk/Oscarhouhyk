@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeGauss-V2 | Yuk-Kit Hou</title>
+  <meta name="description" content="A course project reproducing DeGauss (Wang et al., ICCV 2025) and testing semantic guidance and reflection suppression for distractor-free 3D reconstruction.">
+  <meta property="og:title" content="DeGauss-V2">
+  <meta property="og:description" content="Semantic guidance for distractor-free 3D reconstruction.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="static/posters/mountain_15.jpg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/index.js"></script>
+</head>
+<body>
+  <main id="main-content">
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">DeGauss-V2<span>Semantic Guidance for Distractor&#8209;Free 3D Reconstruction</span></h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Jiaqi He</span><span class="author-block"><a href="https://oscarhouhyk.github.io/Oscarhouhyk/">Yuk-Kit Hou</a></span>
+              <span class="affiliation">Peking University</span>
+            </div>
+            <p class="course">Multimodal Learning <span>·</span> Final Project <span>·</span> Fall 2025</p>
+            <p class="origin">We reproduced <a href="https://openaccess.thecvf.com/content/ICCV2025/papers/Wang_DeGauss_Dynamic-Static_Decomposition_with_Gaussian_Splatting_for_Distractor-free_3D_Reconstruction_ICCV_2025_paper.pdf">DeGauss (Wang et al., ICCV 2025)</a> from the authors’ <a href="https://github.com/BatFaceWayne/DeGauss">GitHub repository</a>. We then tested semantic guidance for stationary hands and motion suppression in reflections.</p>
+            <div class="publication-links">
+              <a href="report.pdf" class="external-link button is-normal is-rounded is-dark" type="application/pdf">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h6"/></svg>
+                Report (中文)
+              </a>
+              <a href="https://github.com/Oscarhouhyk/DeGauss-V2" class="external-link button is-normal is-rounded is-dark">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>
+                Our code
+              </a>
+              <a href="#videos" class="button is-dark"><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3L17 10 5 17Z"/></svg>Videos</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero teaser" aria-label="Hot3D synchronized comparison">
+    <div class="container">
+
+      <figure class="comparison" id="hot" data-base="hot3d_rerun_30" data-variant="hot3d_semantic_rerun_30" data-seconds="120">
+        <div class="bar">
+          <h3>Hot3D</h3>
+          <div class="scenes" role="group" aria-label="Hot3D rendering layer">
+            <button type="button" data-layer="2" aria-pressed="true">Foreground</button>
+            <button type="button" data-layer="3" aria-pressed="false">Background</button>
+            <button type="button" data-layer="4" aria-pressed="false">Mask</button>
+            <button type="button" data-layer="1" aria-pressed="false">Rendered</button>
+          </div>
+        </div>
+        <div class="triptych">
+          <div><canvas width="488" height="480" role="img" aria-label="Hot3D · Input"></canvas><span>Input</span></div>
+          <div><canvas width="488" height="480" role="img" aria-label="Hot3D · DeGauss"></canvas><span>DeGauss</span></div>
+          <div><canvas width="488" height="480" role="img" aria-label="Hot3D · Semantic prior"></canvas><span>Semantic prior</span></div>
+        </div>
+        <div class="player">
+          <button class="toggle" type="button" aria-label="Play Hot3D comparison"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3L17 10 5 17Z"/></svg></button>
+          <input aria-label="Hot3D playback position" type="range" min="0" max="120" step="0.033333333" value="2">
+          <output>0:02 / 2:00</output>
+          <button class="expand" aria-label="Full screen" type="button"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        </div>
+        <p class="warning" hidden>Open the Hot3D videos directly · <a href="static/videos/hot3d_rerun_30.mp4">DeGauss</a> · <a href="static/videos/hot3d_semantic_rerun_30.mp4">Semantic prior</a></p>
+        <figcaption>As the hands pause over the keyboard, the baseline assigns parts of the arms to the background. Semantic guidance keeps more of the arms and the objects on the desk together in the foreground.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section hero is-light">
+    <div class="container prose">
+      <h2 class="title is-3">Separating hands from the background</h2>
+      <p>DeGauss blends the colors of the moving foreground and static background using pixelwise weights. A brightness factor adjusts the background for changes in illumination.</p>
+      <div class="eq"><math display="block" aria-label="DeGauss composition of foreground and brightness-adjusted background"><mover accent="true"><mi>C</mi><mo>^</mo></mover><mo>=</mo><msub><mi>P</mi><mi>f</mi></msub><mo>⊙</mo><msub><mi>C</mi><mi>f</mi></msub><mo>+</mo><mover accent="true"><mi>B</mi><mo>^</mo></mover><mo>·</mo><msub><mi>P</mi><mi>b</mi></msub><mo>⊙</mo><msub><mi>C</mi><mi>b</mi></msub></math></div>
+      <h3>Semantic prior loss</h3>
+      <p>When a hand pauses over the keyboard, motion alone gives little evidence that it belongs to the foreground. A pretrained DeepLabV3–ResNet50 predicts a person mask <i>M</i><sub>s</sub>. The loss pushes the foreground probability <i>P</i><sub>f</sub> toward one inside the mask and leaves pixels outside it unconstrained by this term.</p>
+      <div class="eq"><math display="block" aria-label="Semantic loss equals the L1 norm of the masked foreground probability minus the person mask"><msub><mi>ℒ</mi><mtext>semantic</mtext></msub><mo>=</mo><msub><mrow><mo>‖</mo><msub><mi>M</mi><mi>s</mi></msub><mo>⊙</mo><msub><mi>P</mi><mi>f</mi></msub><mo>−</mo><msub><mi>M</mi><mi>s</mi></msub><mo>‖</mo></mrow><mn>1</mn></msub></math></div>
+      <p>Inside the mask, we also fix the brightness multiplier at one so the model cannot explain hand motion through changes in background brightness.</p>
+      <div class="eq"><math display="block" aria-label="Refined brightness equals the original multiplier outside the person mask and one inside"><msub><mi>B</mi><mtext>refined</mtext></msub><mo>=</mo><msub><mi>B</mi><mtext>original</mtext></msub><mo>⊙</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>M</mi><mi>s</mi></msub><mo>)</mo></mrow><mo>+</mo><msub><mi>M</mi><mi>s</mi></msub></math></div>
+      <details class="objective">
+        <summary>Full training objective</summary>
+        <p>We add the semantic prior to the main loss. The main loss guides both parameter updates and Gaussian densification. The auxiliary terms update existing Gaussians only.</p>
+        <div class="eq"><math display="block" aria-label="Total loss equals main loss plus auxiliary loss"><mi>ℒ</mi><mo>=</mo><msub><mi>ℒ</mi><mtext>main</mtext></msub><mo>+</mo><msub><mi>ℒ</mi><mtext>uti</mtext></msub></math></div>
+        <div class="eq loss-sum"><math display="block" aria-label="Main loss combines L1, diversity and regularization"><msub><mi>ℒ</mi><mtext>main</mtext></msub><mo>=</mo><msub><mi>ℒ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>ℒ</mi><mtext>diversity</mtext></msub><mo>+</mo><msub><mi>ℒ</mi><mtext>reg</mtext></msub></math><math display="block" aria-label="plus depth, foreground, background and semantic losses"><mo>+</mo><msub><mi>ℒ</mi><mtext>depth</mtext></msub><mo>+</mo><msub><mi>ℒ</mi><mi>f</mi></msub><mo>+</mo><msub><mi>ℒ</mi><mi>b</mi></msub><mo>+</mo><msub><mi>ℒ</mi><mtext>semantic</mtext></msub></math></div>
+        <div class="eq"><math display="block" aria-label="Auxiliary loss combines SSIM, entropy, brightness and scale terms"><msub><mi>ℒ</mi><mtext>uti</mtext></msub><mo>=</mo><msub><mi>ℒ</mi><mtext>SSIM</mtext></msub><mo>+</mo><msub><mi>ℒ</mi><mtext>entropy</mtext></msub><mo>+</mo><msub><mi>ℒ</mi><mtext>brightness</mtext></msub><mo>+</mo><msub><mi>ℒ</mi><mtext>scale</mtext></msub></math></div>
+        <p>The foreground and background terms supervise each branch separately. Diversity discourages the branches from duplicating the same content. Entropy encourages a clear separation between the two layers.</p>
+        <a href="report.pdf#page=9">Course report · pp. 4 and 9 ↗</a>
+      </details>
+
+      <table aria-label="Hot3D">
+        <thead><tr><th scope="col">Hot3D</th><th scope="col">PSNR ↑ <small>dB</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">DeGauss</th><td>23.17</td><td>0.834</td><td>0.197</td></tr>
+          <tr><th scope="row">Semantic prior</th><td>23.46</td><td>0.837</td><td>0.190</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="title is-3">Reflections in the foreground</h2>
+
+      <figure class="comparison" id="mirror" data-base="cut_roasted_beef_30" data-variant="cut_roasted_beef_cutnmirror_30" data-seconds="10">
+        <div class="bar">
+          <h3>Neu3D · Cut Roasted Beef</h3>
+          <div class="scenes" role="group" aria-label="Neu3D · Cut Roasted Beef rendering layer">
+            <button type="button" data-layer="2" aria-pressed="false">Foreground</button>
+            <button type="button" data-layer="3" aria-pressed="false">Background</button>
+            <button type="button" data-layer="4" aria-pressed="true">Mask</button>
+            <button type="button" data-layer="1" aria-pressed="false">Rendered</button>
+          </div>
+        </div>
+        <div class="triptych">
+          <div><canvas width="512" height="388" role="img" aria-label="Neu3D · Cut Roasted Beef · Input"></canvas><span>Input</span></div>
+          <div><canvas width="512" height="388" role="img" aria-label="Neu3D · Cut Roasted Beef · DeGauss"></canvas><span>DeGauss</span></div>
+          <div><canvas width="512" height="388" role="img" aria-label="Neu3D · Cut Roasted Beef · Mirror suppression"></canvas><span>Mirror suppression</span></div>
+        </div>
+        <div class="player">
+          <button class="toggle" type="button" aria-label="Play Neu3D · Cut Roasted Beef comparison"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3L17 10 5 17Z"/></svg></button>
+          <input aria-label="Neu3D · Cut Roasted Beef playback position" type="range" min="0" max="10" step="0.033333333" value="2">
+          <output>0:02 / 0:10</output>
+          <button class="expand" aria-label="Full screen" type="button"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        </div>
+        <p class="warning" hidden>Open the Neu3D videos directly · <a href="static/videos/cut_roasted_beef_30.mp4">DeGauss</a> · <a href="static/videos/cut_roasted_beef_cutnmirror_30.mp4">Mirror suppression</a></p>
+        <figcaption>The dog on the left also appears in the window behind the cook. Suppressing motion in the glass reduces the reflected signal in the foreground mask while retaining the dog itself.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>Weighted reconstruction loss</h3>
+        <p>SegFormer identifies mirrors and windows. Reflections change with the viewpoint, so we halve the contribution of these pixels to the reconstruction loss. Across <i>N</i> pixels, the weight <i>W</i><sub>p</sub> is 0.5 inside the reflection mask <i>M</i><sub>r</sub> and 1 elsewhere.</p>
+        <div class="eq"><math display="block" aria-label="Masked L1 loss averages the weighted absolute differences between predicted and ground truth colors"><msubsup><mi>ℒ</mi><mn>1</mn><mtext>masked</mtext></msubsup><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><munder><mo>∑</mo><mrow><mi>p</mi><mo>∈</mo><mi>Ω</mi></mrow></munder><msub><mi>W</mi><mi>p</mi></msub><mo>·</mo><mrow><mo stretchy="false">|</mo><msub><mi>I</mi><mtext>pred</mtext></msub><mrow><mo>(</mo><mi>p</mi><mo>)</mo></mrow><mo>−</mo><msub><mi>I</mi><mtext>gt</mtext></msub><mrow><mo>(</mo><mi>p</mi><mo>)</mo></mrow><mo stretchy="false">|</mo></mrow></math></div>
+        <h3>Suppressing reflected motion</h3>
+        <p>Within the mask, we set the foreground weight to zero and the background weight to one. The static branch then renders the glass and its reflections.</p>
+        <div class="eq weights"><math display="block" aria-label="Adjusted foreground probability equals the original times one minus the reflection mask"><msub><mover accent="true"><mi>P</mi><mo>^</mo></mover><mi>f</mi></msub><mo>=</mo><msub><mi>P</mi><mi>f</mi></msub><mo>⊙</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>M</mi><mi>r</mi></msub><mo>)</mo></mrow></math><math display="block" aria-label="Adjusted background probability is the maximum of the background probability and the mask"><msub><mover accent="true"><mi>P</mi><mo>^</mo></mover><mi>b</mi></msub><mo>=</mo><mi>max</mi><mrow><mo>(</mo><msub><mi>P</mi><mi>b</mi></msub><mo>,</mo><msub><mi>M</mi><mi>r</mi></msub><mo>)</mo></mrow></math></div>
+        <details class="objective">
+          <summary>Final image composition</summary>
+          <p>The adjusted weights combine the two rendered layers at each pixel.</p>
+          <div class="eq"><math display="block" aria-label="The predicted image is the normalized weighted average of foreground and background colors"><msub><mi>I</mi><mtext>pred</mtext></msub><mo>=</mo><mfrac><mrow><msub><mover accent="true"><mi>P</mi><mo>^</mo></mover><mi>f</mi></msub><mo>·</mo><msub><mi>I</mi><mi>f</mi></msub><mo>+</mo><msub><mover accent="true"><mi>P</mi><mo>^</mo></mover><mi>b</mi></msub><mo>·</mo><msub><mi>I</mi><mi>b</mi></msub></mrow><mrow><msub><mover accent="true"><mi>P</mi><mo>^</mo></mover><mi>f</mi></msub><mo>+</mo><msub><mover accent="true"><mi>P</mi><mo>^</mo></mover><mi>b</mi></msub></mrow></mfrac></math></div>
+          <a href="report.pdf#page=11">Course report · pp. 11–12 ↗</a>
+        </details>
+        <p>The dog’s reflection fades from the foreground mask. Reconstruction PSNR drops by 0.99 dB on this scene.</p>
+
+      <table aria-label="Cut Roasted Beef">
+        <thead><tr><th scope="col">Cut Roasted Beef</th><th scope="col">PSNR ↑ <small>dB</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">DeGauss</th><td>32.96</td><td>0.951</td><td>0.044</td></tr>
+          <tr><th scope="row">Mirror suppression</th><td>31.97</td><td>0.950</td><td>0.045</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="videos" class="section hero is-light">
+    <div class="container">
+      <h2 class="title is-3">Video gallery</h2>
+      <figure class="walkthrough">
+        <div class="bar">
+          <h3 id="walk-title">Mountain · 3D walkthrough</h3>
+          <a class="open" href="static/videos/mountain-walkthrough.mp4">Open MP4 ↗</a>
+        </div>
+        <video id="walkthrough" width="1920" height="1080" controls playsinline muted loop preload="none" poster="static/posters/mountain-walkthrough.jpg" src="static/videos/mountain-walkthrough.mp4" aria-labelledby="walk-title"></video>
+        <figcaption>A camera path through the reconstructed Mountain scene, from the cabin to the hillside overlooking the valley.</figcaption>
+      </figure>
+      <div class="film">
+        <div class="bar"><h3 id="clip-title" aria-live="polite">Mountain · NeRF On-the-go · 0.1×</h3>
+          <a class="open" href="static/videos/mountain_15.mp4">Open MP4 ↗</a></div>
+        <video id="gallery" controls playsinline muted loop preload="none" poster="static/posters/mountain_15.jpg" src="static/videos/mountain_15.mp4" aria-labelledby="clip-title"></video>
+        <div class="labels" role="group" aria-label="Enlarge a single layer">
+          <button type="button" aria-pressed="false">Input</button>
+          <button type="button" aria-pressed="false">Rendered</button>
+          <button type="button" aria-pressed="false">Foreground</button>
+          <button type="button" aria-pressed="false">Background</button>
+          <button type="button" aria-pressed="false">Mask</button>
+        </div>
+        <p class="hint">Select a layer to enlarge it.</p>
+        <div class="detail" hidden>
+          <canvas role="img" aria-label="Selected layer"></canvas>
+          <button type="button" aria-label="Close enlarged layer">×</button>
+        </div>
+      </div>
+      <div class="playlist" aria-label="Video selection">
+        <a href="static/videos/mountain_15.mp4" data-clip="mountain_15" data-title="Mountain · NeRF On-the-go · 0.1×" aria-current="true"><span class="thumb"><img src="static/posters/mountain_15.jpg" alt="" loading="lazy"></span><span>Mountain<small>NeRF On-the-go · 0.1× · 1:27</small></span></a>
+        <a href="static/videos/yoda_15.mp4" data-clip="yoda_15" data-title="Yoda · RobustNeRF · 0.1×"><span class="thumb"><img src="static/posters/yoda_15.jpg" alt="" loading="lazy"></span><span>Yoda<small>RobustNeRF · 0.1× · 3:27</small></span></a>
+        <a href="static/videos/vrig-chicken.mp4" data-clip="vrig-chicken" data-title="Vrig Chicken · HyperNeRF"><span class="thumb"><img src="static/posters/vrig-chicken.jpg" alt="" loading="lazy"></span><span>Vrig Chicken<small>HyperNeRF · 0:05</small></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose">
+      <h2 class="title is-3">DeGauss reproduction results</h2>
+      <p>The baseline separates transient objects from the underlying scene. In Mountain, the person beside the boardwalk moves into the foreground layer, revealing the fence and path behind them.</p>
+
+      <table aria-label="Scene">
+        <thead><tr><th scope="col">Scene</th><th scope="col">PSNR ↑ <small>dB</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Mountain</th><td>22.43</td><td>0.751</td><td>0.156</td></tr>
+          <tr><th scope="row">Yoda</th><td>34.89</td><td>0.955</td><td>0.069</td></tr>
+          <tr><th scope="row">Vrig Chicken</th><td>31.08</td><td>0.911</td><td>0.098</td></tr>
+          <tr><th scope="row">Hot3D</th><td>23.17</td><td>0.834</td><td>0.197</td></tr>
+          <tr><th scope="row">Cut Roasted Beef</th><td>32.96</td><td>0.951</td><td>0.044</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Higher PSNR and SSIM indicate closer image agreement. Lower LPIPS indicates greater perceptual similarity.</p>
+    </div>
+  </section>
+  </main>
+  <footer class="footer">
+    <div class="content has-text-centered">
+      <p>Rui Wang, Quentin Lohmeyer, Mirko Meboldt, and Siyu Tang.<br>
+      <a href="https://openaccess.thecvf.com/content/ICCV2025/papers/Wang_DeGauss_Dynamic-Static_Decomposition_with_Gaussian_Splatting_for_Distractor-free_3D_Reconstruction_ICCV_2025_paper.pdf">DeGauss: Dynamic-Static Decomposition with Gaussian Splatting for Distractor-free 3D Reconstruction</a>.<br>
+      ICCV 2025 · <a href="https://github.com/BatFaceWayne/DeGauss">Official code</a></p>
+      <p>Adapted from the <a href="https://eliahuhorwitz.github.io/Academic-project-page-template/">Academic Project Page Template</a> by Eliahu Horwitz and <a href="https://nerfies.github.io/">Nerfies</a>.<br>
+      Page layout and interactive comparisons licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
