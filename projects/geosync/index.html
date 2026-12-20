@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeoSync | Yuk-Kit Hou</title>
+  <meta name="description" content="GeoSync aligns diffusion images before watermark detection. Explore the synchronization signal, geometric alignment and results across six distortions.">
+  <meta property="og:title" content="GeoSync">
+  <meta property="og:description" content="Geometric alignment for diffusion watermark detection.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="static/images/sd5-sync.png">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/results.js"></script>
+  <script defer src="static/js/index.js"></script>
+</head>
+<body>
+  <main id="main-content">
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">GeoSync<span>Decoupling Robustness: Correcting Geometric Attacks at Detection for Flexible Watermarking</span></h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Yibo Lin</span><span class="author-block">Boyang Zhang</span><span class="author-block"><a href="https://oscarhouhyk.github.io/Oscarhouhyk/">Yuk-Kit Hou</a></span><span class="author-block">Yutong Jin</span>
+              <span class="affiliation">Peking University</span>
+            </div>
+            <p class="course">Generative Modelling <span>·</span> Final Project <span>·</span> Fall 2025</p>
+            <p class="origin">GeoSync aligns an image before reading its watermark. We pair <a href="https://arxiv.org/abs/2305.20030">Tree-Ring</a> (<a href="https://github.com/YuxinWenRick/tree-ring-watermark">code</a>) with the pretrained <a href="https://arxiv.org/abs/2509.15208">SyncSeal</a> model (<a href="https://github.com/facebookresearch/wmar">code</a>) so that a random pattern can survive rotation and cropping.</p>
+            <div class="publication-links">
+              <a href="report.pdf" class="external-link button is-normal is-rounded is-dark" type="application/pdf">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h6"/></svg>
+                Report
+              </a>
+              <a href="https://github.com/yibotongxue/improving-tree-ring-watermark" class="external-link button is-normal is-rounded is-dark">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>
+                Our code
+              </a>
+              <a href="#results" class="button is-dark"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Results</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="teaser" aria-label="Synchronization signal">
+    <div class="container">
+      <div class="triplet" id="signal">
+        <figure><img src="static/images/sd5-ring.png" alt="Hooded figure in a city before adding the synchronization signal"><figcaption>Tree-Ring Rand</figcaption></figure>
+        <figure><img src="static/images/sd5-sync.png" alt="Hooded figure in a city after adding the synchronization signal"><figcaption>With SyncSeal</figcaption></figure>
+        <figure><img src="static/images/sd5-change.png" alt="Mean absolute RGB change in the city scene"><figcaption>Pixel change</figcaption></figure>
+      </div>
+      <div class="strip">
+        <div id="samples" role="group" aria-label="Select a Stable Diffusion sample">
+          <button data-scene="5" aria-label="City" title="City" aria-pressed="true"><img src="static/images/sd5-sync.png" alt=""></button>
+          <button data-scene="3" aria-label="Android" title="Android" aria-pressed="false"><img src="static/images/sd3-sync.png" alt=""></button>
+          <button data-scene="6" aria-label="Robot" title="Robot" aria-pressed="false"><img src="static/images/sd6-sync.png" alt=""></button>
+          <button data-scene="8" aria-label="Sofa" title="Sofa" aria-pressed="false"><img src="static/images/sd8-sync.png" alt=""></button>
+          <button data-scene="9" aria-label="Creature" title="Creature" aria-pressed="false"><img src="static/images/sd9-sync.png" alt=""></button>
+          <button data-scene="0" aria-label="Candlelight" title="Candlelight" aria-pressed="false"><img src="static/images/sd0-sync.png" alt=""></button>
+        </div>
+        <div class="scale" aria-label="Mean absolute RGB change from 0 to 5"><span>0</span><i></i><span>5</span></div>
+      </div>
+      <p class="note">Select a Stable Diffusion sample to inspect the synchronization signal. We computed each heatmap from the saved image pair. Brighter cells show a larger mean absolute RGB change across a 4 × 4 patch, in units of 0–255.</p>
+    </div>
+  </section>
+  <section class="section hero is-light" id="results">
+    <div class="container">
+      <h2 class="title is-3">Watermark detection after distortion</h2>
+      <p class="intro">At a 1% false positive rate, GeoSync with a random pattern detected every watermarked image in the rotation and cropping tests on both models. The results diverge under blur and JPEG compression.</p>
+      <div id="models"><div role="group" aria-label="Diffusion model" class="scenes"><button aria-pressed="true">Stable Diffusion v2</button><button aria-pressed="false">ImageNet 256²</button></div></div>
+      <div class="headline" aria-live="polite">
+        <div><strong>66.33%</strong><span>Tree-Ring · Ring</span></div>
+        <div><strong>82.67%</strong><span>GeoSync · Ring</span></div>
+        <div><strong>92.83%</strong><span>GeoSync · Rand</span></div>
+      </div>
+      <p class="note">Mean detection rate across six distortions at 1% false positives · <a href="report.pdf#page=6">Table 2</a></p>
+      <div class="chart">
+        <div class="chart-head">
+          <h3 id="chart-title">True positive rate at 1% FPR</h3>
+          <div id="metrics"><div role="group" aria-label="Detection metric" class="scenes"><button aria-pressed="true">TPR</button><button aria-pressed="false">AUC</button><button aria-pressed="false">Accuracy</button></div></div>
+        </div>
+        <table aria-labelledby="chart-title">
+          <thead><tr><th>Distortion</th><th>Tree-Ring <span>Ring</span></th><th>GeoSync <span>Ring</span></th><th>GeoSync <span>Rand</span></th></tr></thead>
+          <tbody id="breakdown">
+            <tr><th scope="row">No attack</th><td><span style="--value:100%">100%</span></td><td><span style="--value:100%">100%</span></td><td><span style="--value:100%">100%</span></td></tr>
+            <tr><th scope="row">Rotation</th><td><span style="--value:30%">30%</span></td><td><span style="--value:99%">99%</span></td><td><span style="--value:100%">100%</span></td></tr>
+            <tr><th scope="row">Cropping</th><td><span style="--value:49%">49%</span></td><td><span style="--value:96%">96%</span></td><td><span style="--value:100%">100%</span></td></tr>
+            <tr><th scope="row">Color jitter</th><td><span style="--value:83%">83%</span></td><td><span style="--value:79%">79%</span></td><td><span style="--value:93%">93%</span></td></tr>
+            <tr><th scope="row">Noise</th><td><span style="--value:50%">50%</span></td><td><span style="--value:49%">49%</span></td><td><span style="--value:68%">68%</span></td></tr>
+            <tr><th scope="row">JPEG</th><td><span style="--value:91%">91%</span></td><td><span style="--value:86%">86%</span></td><td><span style="--value:98%">98%</span></td></tr>
+            <tr><th scope="row">Blurring</th><td><span style="--value:95%">95%</span></td><td><span style="--value:87%">87%</span></td><td><span style="--value:98%">98%</span></td></tr>
+          </tbody>
+        </table>
+        <p id="result-text">On Stable Diffusion v2, adding synchronization to the ring pattern raises the detection rate after rotation from 30% to 99%. Switching to a random pattern brings it to 100%.</p>
+      </div>
+      <p class="note" id="definition">TPR is the fraction of watermarked images detected at a fixed 1% false positive rate. Each run uses 100 watermarked and 100 unwatermarked images. <a href="report.pdf#page=6">Table 3</a></p>
+      <details>
+        <summary>Detection and image quality across both models</summary>
+        <p>GeoSync Rand has the lowest Fréchet Inception Distance (FID) of the three watermarking methods on each model. Lower FID indicates a closer match to the reference image distribution. We generated 1,000 images per model for FID.</p>
+        <table class="totals">
+          <thead><tr><th>Method</th><th>AUC ↑</th><th>TPR ↑</th><th>FID ↓</th></tr></thead>
+          <tbody><tr><th colspan="4">Stable Diffusion v2</th></tr><tr><th scope="row">Tree-Ring · Ring</th><td>0.9433</td><td>66.33%</td><td>70.6948</td></tr><tr><th scope="row">GeoSync · Ring</th><td>0.9733</td><td>82.67%</td><td>71.8035</td></tr><tr><th scope="row">GeoSync · Rand</th><td>0.9879</td><td>92.83%</td><td>63.6197</td></tr></tbody>
+          <tbody><tr><th colspan="4">ImageNet 256 × 256</th></tr><tr><th scope="row">Tree-Ring · Ring</th><td>0.9277</td><td>84.67%</td><td>55.6168</td></tr><tr><th scope="row">GeoSync · Ring</th><td>0.9196</td><td>75.00%</td><td>55.5692</td></tr><tr><th scope="row">GeoSync · Rand</th><td>0.9068</td><td>79.83%</td><td>55.0873</td></tr></tbody>
+        </table>
+        <p class="note">AUC and TPR at 1% FPR are the six-distortion averages reported in <a href="report.pdf#page=6">Table 2</a>.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" id="geometry">
+    <div class="container">
+      <h2 class="title is-3">Align first, then detect</h2>
+      <p class="intro">A rotation or crop changes where the detector looks for the watermark. SyncSeal estimates where the four corners of the received image lie in the original coordinate system. GeoSync uses this mapping to realign the pixels before Tree-Ring reads the pattern.</p>
+      <div class="geo-controls">
+        <div id="modes"><div role="group" aria-label="Geometry illustration" class="scenes"><button aria-pressed="true">Rotation</button><button aria-pressed="false">Crop</button></div></div>
+        <label for="amount"><span id="parameter">Angle</span> <output for="amount">75°</output></label>
+        <input id="amount" type="range" min="0" max="90" value="75">
+      </div>
+      <div class="triplet" id="demo">
+        <figure><div class="window"><img loading="lazy" src="static/images/sd5-sync.png" alt="Watermarked source"></div><figcaption>Source</figcaption></figure>
+        <figure><div class="window"><img loading="lazy" src="static/images/sd5-sync.png" alt="Illustration of the selected transformation"></div><figcaption>Transformed</figcaption></figure>
+        <figure><div class="window"><div class="inverse"><img loading="lazy" src="static/images/sd5-sync.png" alt="Ideal inverse mapping of the visible pixels"></div></div><figcaption>Ideal alignment</figcaption></figure>
+      </div>
+      <p class="note"><strong>Geometry illustration.</strong> This demo uses the known angle or center crop to show ideal alignment. The checkerboard marks missing pixels. The <a href="report.pdf#page=4">reported tests</a> used 75° rotation or a random crop retaining 75% of the area.</p>
+      <figure class="pipeline">
+        <a href="static/images/pipeline.png" aria-label="View the full-size pipeline diagram">
+          <img loading="lazy" src="static/images/pipeline.png" alt="Figure 3 compares the GeoSync and Tree-Ring pipelines. GeoSync adds a synchronization signal after generation and aligns the image before inversion.">
+        </a>
+        <figcaption class="note">GeoSync (top) and Tree-Ring (bottom) · <a href="report.pdf#page=4">Fig. 3</a></figcaption>
+      </figure>
+      <details>
+        <summary>Watermark generation, synchronization and loss</summary>
+        <p>Tree-Ring places a pattern in the Fourier coefficients of the initial noise. After DDIM sampling, SyncSeal adds a signal whose strength varies with local visibility.</p>
+        <div class="equation"><i>I</i><sub>s</sub> = <i>I</i> + α<sub>s</sub> · <i>s</i> <span><i>s</i> = JND(<i>I</i>) ⊙ tanh(Emb(<i>I</i>))</span></div>
+        <p>The just-noticeable-difference map (JND) weights the signal spatially. The pretrained SyncSeal model uses a corner regression loss and an adversarial loss to keep the signal visually subtle.</p>
+        <div class="equation"><i>L</i> = <i>L</i><sub>sync</sub> + λ<sub>adv</sub> <i>L</i><sub>adv</sub>
+          <span><math display="block" aria-label="Synchronization loss sums the L1 errors for the four predicted corner positions">
+            <msub><mi>L</mi><mtext>sync</mtext></msub><mo>=</mo>
+            <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></munderover>
+            <msub><mrow><mo>‖</mo><msub><mover><mi>p</mi><mo>^</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo>‖</mo></mrow><mn>1</mn></msub>
+          </math></span>
+        </div>
+        <p>After alignment, DDIM inversion recovers an estimate of the original noise. The detector compares its Fourier coefficients with the target pattern inside the watermark mask. <a href="report.pdf#page=3">§3.2</a> · <a href="report.pdf#page=4">Fig. 3</a></p>
+      </details>
+    </div>
+  </section>
+
+  <section class="section hero is-light">
+    <div class="container">
+      <h2 class="title is-3">When alignment changes the image</h2>
+      <p class="intro">Blur changes texture while leaving the image geometry intact. On ImageNet, the detection rate under blur falls from 100% for Tree-Ring to 53% for GeoSync Rand. The saved examples below show how an unnecessary geometric correction can move the subject.</p>
+      <div id="cases"><div role="group" aria-label="Saved group" class="scenes"><button aria-pressed="true">256 × 256 · Blur</button><button aria-pressed="false">SD · Blur</button><button aria-pressed="false">SD · JPEG</button></div></div>
+      <div class="triplet" id="archive">
+        <figure><img loading="lazy" src="static/images/low7-sync.png" alt="Before blur"><figcaption>With SyncSeal</figcaption></figure>
+        <figure><img loading="lazy" src="static/images/low7-blur.png" alt="Blurred input"><figcaption>Received</figcaption></figure>
+        <figure><img loading="lazy" src="static/images/low7-aligned.png" alt="Misaligned result with black borders"><figcaption>After alignment</figcaption></figure>
+      </div>
+      <div class="pager"><button aria-label="Previous example">←</button><output aria-live="polite">1 / 4</output><button aria-label="Next example">→</button></div>
+      <p id="diagnosis" class="note">The alignment step shifts the image and introduces black borders. These are saved intermediate images from the project.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="title is-3">Beyond circular rings</h2>
+      <p class="intro">Only the circular pattern stays the same under every rotation. Yet in the preliminary ImageNet rotation test, the rounded square and square patterns also achieved high detection rates. This motivated us to investigate more flexible patterns.</p>
+      <div class="triplet masks">
+        <figure><svg viewBox="-90 -90 180 180" role="img" aria-label="Concentric contours for p equals 2"><defs><polygon id="shape2" points="1.0000,0.0000 0.9997,0.0262 0.9986,0.0523 0.9969,0.0785 0.9945,0.1045 0.9914,0.1305 0.9877,0.1564 0.9833,0.1822 0.9781,0.2079 0.9724,0.2334 0.9659,0.2588 0.9588,0.2840 0.9511,0.3090 0.9426,0.3338 0.9336,0.3584 0.9239,0.3827 0.9135,0.4067 0.9026,0.4305 0.8910,0.4540 0.8788,0.4772 0.8660,0.5000 0.8526,0.5225 0.8387,0.5446 0.8241,0.5664 0.8090,0.5878 0.7934,0.6088 0.7771,0.6293 0.7604,0.6494 0.7431,0.6691 0.7254,0.6884 0.7071,0.7071 0.6884,0.7254 0.6691,0.7431 0.6494,0.7604 0.6293,0.7771 0.6088,0.7934 0.5878,0.8090 0.5664,0.8241 0.5446,0.8387 0.5225,0.8526 0.5000,0.8660 0.4772,0.8788 0.4540,0.8910 0.4305,0.9026 0.4067,0.9135 0.3827,0.9239 0.3584,0.9336 0.3338,0.9426 0.3090,0.9511 0.2840,0.9588 0.2588,0.9659 0.2334,0.9724 0.2079,0.9781 0.1822,0.9833 0.1564,0.9877 0.1305,0.9914 0.1045,0.9945 0.0785,0.9969 0.0523,0.9986 0.0262,0.9997 0.0000,1.0000 -0.0262,0.9997 -0.0523,0.9986 -0.0785,0.9969 -0.1045,0.9945 -0.1305,0.9914 -0.1564,0.9877 -0.1822,0.9833 -0.2079,0.9781 -0.2334,0.9724 -0.2588,0.9659 -0.2840,0.9588 -0.3090,0.9511 -0.3338,0.9426 -0.3584,0.9336 -0.3827,0.9239 -0.4067,0.9135 -0.4305,0.9026 -0.4540,0.8910 -0.4772,0.8788 -0.5000,0.8660 -0.5225,0.8526 -0.5446,0.8387 -0.5664,0.8241 -0.5878,0.8090 -0.6088,0.7934 -0.6293,0.7771 -0.6494,0.7604 -0.6691,0.7431 -0.6884,0.7254 -0.7071,0.7071 -0.7254,0.6884 -0.7431,0.6691 -0.7604,0.6494 -0.7771,0.6293 -0.7934,0.6088 -0.8090,0.5878 -0.8241,0.5664 -0.8387,0.5446 -0.8526,0.5225 -0.8660,0.5000 -0.8788,0.4772 -0.8910,0.4540 -0.9026,0.4305 -0.9135,0.4067 -0.9239,0.3827 -0.9336,0.3584 -0.9426,0.3338 -0.9511,0.3090 -0.9588,0.2840 -0.9659,0.2588 -0.9724,0.2334 -0.9781,0.2079 -0.9833,0.1822 -0.9877,0.1564 -0.9914,0.1305 -0.9945,0.1045 -0.9969,0.0785 -0.9986,0.0523 -0.9997,0.0262 -1.0000,0.0000 -0.9997,-0.0262 -0.9986,-0.0523 -0.9969,-0.0785 -0.9945,-0.1045 -0.9914,-0.1305 -0.9877,-0.1564 -0.9833,-0.1822 -0.9781,-0.2079 -0.9724,-0.2334 -0.9659,-0.2588 -0.9588,-0.2840 -0.9511,-0.3090 -0.9426,-0.3338 -0.9336,-0.3584 -0.9239,-0.3827 -0.9135,-0.4067 -0.9026,-0.4305 -0.8910,-0.4540 -0.8788,-0.4772 -0.8660,-0.5000 -0.8526,-0.5225 -0.8387,-0.5446 -0.8241,-0.5664 -0.8090,-0.5878 -0.7934,-0.6088 -0.7771,-0.6293 -0.7604,-0.6494 -0.7431,-0.6691 -0.7254,-0.6884 -0.7071,-0.7071 -0.6884,-0.7254 -0.6691,-0.7431 -0.6494,-0.7604 -0.6293,-0.7771 -0.6088,-0.7934 -0.5878,-0.8090 -0.5664,-0.8241 -0.5446,-0.8387 -0.5225,-0.8526 -0.5000,-0.8660 -0.4772,-0.8788 -0.4540,-0.8910 -0.4305,-0.9026 -0.4067,-0.9135 -0.3827,-0.9239 -0.3584,-0.9336 -0.3338,-0.9426 -0.3090,-0.9511 -0.2840,-0.9588 -0.2588,-0.9659 -0.2334,-0.9724 -0.2079,-0.9781 -0.1822,-0.9833 -0.1564,-0.9877 -0.1305,-0.9914 -0.1045,-0.9945 -0.0785,-0.9969 -0.0523,-0.9986 -0.0262,-0.9997 -0.0000,-1.0000 0.0262,-0.9997 0.0523,-0.9986 0.0785,-0.9969 0.1045,-0.9945 0.1305,-0.9914 0.1564,-0.9877 0.1822,-0.9833 0.2079,-0.9781 0.2334,-0.9724 0.2588,-0.9659 0.2840,-0.9588 0.3090,-0.9511 0.3338,-0.9426 0.3584,-0.9336 0.3827,-0.9239 0.4067,-0.9135 0.4305,-0.9026 0.4540,-0.8910 0.4772,-0.8788 0.5000,-0.8660 0.5225,-0.8526 0.5446,-0.8387 0.5664,-0.8241 0.5878,-0.8090 0.6088,-0.7934 0.6293,-0.7771 0.6494,-0.7604 0.6691,-0.7431 0.6884,-0.7254 0.7071,-0.7071 0.7254,-0.6884 0.7431,-0.6691 0.7604,-0.6494 0.7771,-0.6293 0.7934,-0.6088 0.8090,-0.5878 0.8241,-0.5664 0.8387,-0.5446 0.8526,-0.5225 0.8660,-0.5000 0.8788,-0.4772 0.8910,-0.4540 0.9026,-0.4305 0.9135,-0.4067 0.9239,-0.3827 0.9336,-0.3584 0.9426,-0.3338 0.9511,-0.3090 0.9588,-0.2840 0.9659,-0.2588 0.9724,-0.2334 0.9781,-0.2079 0.9833,-0.1822 0.9877,-0.1564 0.9914,-0.1305 0.9945,-0.1045 0.9969,-0.0785 0.9986,-0.0523 0.9997,-0.0262"/></defs><use href="#shape2" transform="scale(12)" stroke-width="0.33333" stroke="#64cef9"/><use href="#shape2" transform="scale(25)" stroke-width="0.16000" stroke="#339bd4"/><use href="#shape2" transform="scale(38)" stroke-width="0.10526" stroke="#2563eb"/><use href="#shape2" transform="scale(51)" stroke-width="0.07843" stroke="#2354b2"/><use href="#shape2" transform="scale(64)" stroke-width="0.06250" stroke="#153d87"/><use href="#shape2" transform="scale(77)" stroke-width="0.05195" stroke="#19315d"/></svg>
+          <figcaption><strong><i>p</i> = 2</strong><b>92% TPR</b><small>AUC 0.9921 · 97% accuracy</small></figcaption></figure>
+        <figure><svg viewBox="-90 -90 180 180" role="img" aria-label="Concentric contours for p equals 4"><defs><polygon id="shape4" points="1.0000,0.0000 1.0000,0.0262 1.0000,0.0524 1.0000,0.0787 1.0000,0.1051 0.9999,0.1316 0.9998,0.1584 0.9997,0.1853 0.9995,0.2124 0.9992,0.2399 0.9987,0.2676 0.9981,0.2956 0.9972,0.3240 0.9961,0.3527 0.9946,0.3818 0.9928,0.4112 0.9904,0.4410 0.9875,0.4710 0.9838,0.5013 0.9794,0.5318 0.9740,0.5623 0.9676,0.5929 0.9599,0.6234 0.9509,0.6535 0.9404,0.6832 0.9283,0.7123 0.9145,0.7405 0.8988,0.7677 0.8814,0.7936 0.8620,0.8180 0.8409,0.8409 0.8180,0.8620 0.7936,0.8814 0.7677,0.8988 0.7405,0.9145 0.7123,0.9283 0.6832,0.9404 0.6535,0.9509 0.6234,0.9599 0.5929,0.9676 0.5623,0.9740 0.5318,0.9794 0.5013,0.9838 0.4710,0.9875 0.4410,0.9904 0.4112,0.9928 0.3818,0.9946 0.3527,0.9961 0.3240,0.9972 0.2956,0.9981 0.2676,0.9987 0.2399,0.9992 0.2124,0.9995 0.1853,0.9997 0.1584,0.9998 0.1316,0.9999 0.1051,1.0000 0.0787,1.0000 0.0524,1.0000 0.0262,1.0000 0.0000,1.0000 -0.0262,1.0000 -0.0524,1.0000 -0.0787,1.0000 -0.1051,1.0000 -0.1316,0.9999 -0.1584,0.9998 -0.1853,0.9997 -0.2124,0.9995 -0.2399,0.9992 -0.2676,0.9987 -0.2956,0.9981 -0.3240,0.9972 -0.3527,0.9961 -0.3818,0.9946 -0.4112,0.9928 -0.4410,0.9904 -0.4710,0.9875 -0.5013,0.9838 -0.5318,0.9794 -0.5623,0.9740 -0.5929,0.9676 -0.6234,0.9599 -0.6535,0.9509 -0.6832,0.9404 -0.7123,0.9283 -0.7405,0.9145 -0.7677,0.8988 -0.7936,0.8814 -0.8180,0.8620 -0.8409,0.8409 -0.8620,0.8180 -0.8814,0.7936 -0.8988,0.7677 -0.9145,0.7405 -0.9283,0.7123 -0.9404,0.6832 -0.9509,0.6535 -0.9599,0.6234 -0.9676,0.5929 -0.9740,0.5623 -0.9794,0.5318 -0.9838,0.5013 -0.9875,0.4710 -0.9904,0.4410 -0.9928,0.4112 -0.9946,0.3818 -0.9961,0.3527 -0.9972,0.3240 -0.9981,0.2956 -0.9987,0.2676 -0.9992,0.2399 -0.9995,0.2124 -0.9997,0.1853 -0.9998,0.1584 -0.9999,0.1316 -1.0000,0.1051 -1.0000,0.0787 -1.0000,0.0524 -1.0000,0.0262 -1.0000,0.0000 -1.0000,-0.0262 -1.0000,-0.0524 -1.0000,-0.0787 -1.0000,-0.1051 -0.9999,-0.1316 -0.9998,-0.1584 -0.9997,-0.1853 -0.9995,-0.2124 -0.9992,-0.2399 -0.9987,-0.2676 -0.9981,-0.2956 -0.9972,-0.3240 -0.9961,-0.3527 -0.9946,-0.3818 -0.9928,-0.4112 -0.9904,-0.4410 -0.9875,-0.4710 -0.9838,-0.5013 -0.9794,-0.5318 -0.9740,-0.5623 -0.9676,-0.5929 -0.9599,-0.6234 -0.9509,-0.6535 -0.9404,-0.6832 -0.9283,-0.7123 -0.9145,-0.7405 -0.8988,-0.7677 -0.8814,-0.7936 -0.8620,-0.8180 -0.8409,-0.8409 -0.8180,-0.8620 -0.7936,-0.8814 -0.7677,-0.8988 -0.7405,-0.9145 -0.7123,-0.9283 -0.6832,-0.9404 -0.6535,-0.9509 -0.6234,-0.9599 -0.5929,-0.9676 -0.5623,-0.9740 -0.5318,-0.9794 -0.5013,-0.9838 -0.4710,-0.9875 -0.4410,-0.9904 -0.4112,-0.9928 -0.3818,-0.9946 -0.3527,-0.9961 -0.3240,-0.9972 -0.2956,-0.9981 -0.2676,-0.9987 -0.2399,-0.9992 -0.2124,-0.9995 -0.1853,-0.9997 -0.1584,-0.9998 -0.1316,-0.9999 -0.1051,-1.0000 -0.0787,-1.0000 -0.0524,-1.0000 -0.0262,-1.0000 -0.0000,-1.0000 0.0262,-1.0000 0.0524,-1.0000 0.0787,-1.0000 0.1051,-1.0000 0.1316,-0.9999 0.1584,-0.9998 0.1853,-0.9997 0.2124,-0.9995 0.2399,-0.9992 0.2676,-0.9987 0.2956,-0.9981 0.3240,-0.9972 0.3527,-0.9961 0.3818,-0.9946 0.4112,-0.9928 0.4410,-0.9904 0.4710,-0.9875 0.5013,-0.9838 0.5318,-0.9794 0.5623,-0.9740 0.5929,-0.9676 0.6234,-0.9599 0.6535,-0.9509 0.6832,-0.9404 0.7123,-0.9283 0.7405,-0.9145 0.7677,-0.8988 0.7936,-0.8814 0.8180,-0.8620 0.8409,-0.8409 0.8620,-0.8180 0.8814,-0.7936 0.8988,-0.7677 0.9145,-0.7405 0.9283,-0.7123 0.9404,-0.6832 0.9509,-0.6535 0.9599,-0.6234 0.9676,-0.5929 0.9740,-0.5623 0.9794,-0.5318 0.9838,-0.5013 0.9875,-0.4710 0.9904,-0.4410 0.9928,-0.4112 0.9946,-0.3818 0.9961,-0.3527 0.9972,-0.3240 0.9981,-0.2956 0.9987,-0.2676 0.9992,-0.2399 0.9995,-0.2124 0.9997,-0.1853 0.9998,-0.1584 0.9999,-0.1316 1.0000,-0.1051 1.0000,-0.0787 1.0000,-0.0524 1.0000,-0.0262"/></defs><use href="#shape4" transform="scale(12)" stroke-width="0.33333" stroke="#64cef9"/><use href="#shape4" transform="scale(25)" stroke-width="0.16000" stroke="#339bd4"/><use href="#shape4" transform="scale(38)" stroke-width="0.10526" stroke="#2563eb"/><use href="#shape4" transform="scale(51)" stroke-width="0.07843" stroke="#2354b2"/><use href="#shape4" transform="scale(64)" stroke-width="0.06250" stroke="#153d87"/><use href="#shape4" transform="scale(77)" stroke-width="0.05195" stroke="#19315d"/></svg>
+          <figcaption><strong><i>p</i> = 4</strong><b>98% TPR</b><small>AUC 0.9965 · 99% accuracy</small></figcaption></figure>
+        <figure><svg viewBox="-90 -90 180 180" role="img" aria-label="Concentric contours for p equals ∞"><defs><polygon id="shapeinf" points="1.0000,0.0000 1.0000,0.0262 1.0000,0.0524 1.0000,0.0787 1.0000,0.1051 1.0000,0.1317 1.0000,0.1584 1.0000,0.1853 1.0000,0.2126 1.0000,0.2401 1.0000,0.2679 1.0000,0.2962 1.0000,0.3249 1.0000,0.3541 1.0000,0.3839 1.0000,0.4142 1.0000,0.4452 1.0000,0.4770 1.0000,0.5095 1.0000,0.5430 1.0000,0.5774 1.0000,0.6128 1.0000,0.6494 1.0000,0.6873 1.0000,0.7265 1.0000,0.7673 1.0000,0.8098 1.0000,0.8541 1.0000,0.9004 1.0000,0.9490 1.0000,1.0000 0.9490,1.0000 0.9004,1.0000 0.8541,1.0000 0.8098,1.0000 0.7673,1.0000 0.7265,1.0000 0.6873,1.0000 0.6494,1.0000 0.6128,1.0000 0.5774,1.0000 0.5430,1.0000 0.5095,1.0000 0.4770,1.0000 0.4452,1.0000 0.4142,1.0000 0.3839,1.0000 0.3541,1.0000 0.3249,1.0000 0.2962,1.0000 0.2679,1.0000 0.2401,1.0000 0.2126,1.0000 0.1853,1.0000 0.1584,1.0000 0.1317,1.0000 0.1051,1.0000 0.0787,1.0000 0.0524,1.0000 0.0262,1.0000 0.0000,1.0000 -0.0262,1.0000 -0.0524,1.0000 -0.0787,1.0000 -0.1051,1.0000 -0.1317,1.0000 -0.1584,1.0000 -0.1853,1.0000 -0.2126,1.0000 -0.2401,1.0000 -0.2679,1.0000 -0.2962,1.0000 -0.3249,1.0000 -0.3541,1.0000 -0.3839,1.0000 -0.4142,1.0000 -0.4452,1.0000 -0.4770,1.0000 -0.5095,1.0000 -0.5430,1.0000 -0.5774,1.0000 -0.6128,1.0000 -0.6494,1.0000 -0.6873,1.0000 -0.7265,1.0000 -0.7673,1.0000 -0.8098,1.0000 -0.8541,1.0000 -0.9004,1.0000 -0.9490,1.0000 -1.0000,1.0000 -1.0000,0.9490 -1.0000,0.9004 -1.0000,0.8541 -1.0000,0.8098 -1.0000,0.7673 -1.0000,0.7265 -1.0000,0.6873 -1.0000,0.6494 -1.0000,0.6128 -1.0000,0.5774 -1.0000,0.5430 -1.0000,0.5095 -1.0000,0.4770 -1.0000,0.4452 -1.0000,0.4142 -1.0000,0.3839 -1.0000,0.3541 -1.0000,0.3249 -1.0000,0.2962 -1.0000,0.2679 -1.0000,0.2401 -1.0000,0.2126 -1.0000,0.1853 -1.0000,0.1584 -1.0000,0.1317 -1.0000,0.1051 -1.0000,0.0787 -1.0000,0.0524 -1.0000,0.0262 -1.0000,0.0000 -1.0000,-0.0262 -1.0000,-0.0524 -1.0000,-0.0787 -1.0000,-0.1051 -1.0000,-0.1317 -1.0000,-0.1584 -1.0000,-0.1853 -1.0000,-0.2126 -1.0000,-0.2401 -1.0000,-0.2679 -1.0000,-0.2962 -1.0000,-0.3249 -1.0000,-0.3541 -1.0000,-0.3839 -1.0000,-0.4142 -1.0000,-0.4452 -1.0000,-0.4770 -1.0000,-0.5095 -1.0000,-0.5430 -1.0000,-0.5774 -1.0000,-0.6128 -1.0000,-0.6494 -1.0000,-0.6873 -1.0000,-0.7265 -1.0000,-0.7673 -1.0000,-0.8098 -1.0000,-0.8541 -1.0000,-0.9004 -1.0000,-0.9490 -1.0000,-1.0000 -0.9490,-1.0000 -0.9004,-1.0000 -0.8541,-1.0000 -0.8098,-1.0000 -0.7673,-1.0000 -0.7265,-1.0000 -0.6873,-1.0000 -0.6494,-1.0000 -0.6128,-1.0000 -0.5774,-1.0000 -0.5430,-1.0000 -0.5095,-1.0000 -0.4770,-1.0000 -0.4452,-1.0000 -0.4142,-1.0000 -0.3839,-1.0000 -0.3541,-1.0000 -0.3249,-1.0000 -0.2962,-1.0000 -0.2679,-1.0000 -0.2401,-1.0000 -0.2126,-1.0000 -0.1853,-1.0000 -0.1584,-1.0000 -0.1317,-1.0000 -0.1051,-1.0000 -0.0787,-1.0000 -0.0524,-1.0000 -0.0262,-1.0000 -0.0000,-1.0000 0.0262,-1.0000 0.0524,-1.0000 0.0787,-1.0000 0.1051,-1.0000 0.1317,-1.0000 0.1584,-1.0000 0.1853,-1.0000 0.2126,-1.0000 0.2401,-1.0000 0.2679,-1.0000 0.2962,-1.0000 0.3249,-1.0000 0.3541,-1.0000 0.3839,-1.0000 0.4142,-1.0000 0.4452,-1.0000 0.4770,-1.0000 0.5095,-1.0000 0.5430,-1.0000 0.5774,-1.0000 0.6128,-1.0000 0.6494,-1.0000 0.6873,-1.0000 0.7265,-1.0000 0.7673,-1.0000 0.8098,-1.0000 0.8541,-1.0000 0.9004,-1.0000 0.9490,-1.0000 1.0000,-1.0000 1.0000,-0.9490 1.0000,-0.9004 1.0000,-0.8541 1.0000,-0.8098 1.0000,-0.7673 1.0000,-0.7265 1.0000,-0.6873 1.0000,-0.6494 1.0000,-0.6128 1.0000,-0.5774 1.0000,-0.5430 1.0000,-0.5095 1.0000,-0.4770 1.0000,-0.4452 1.0000,-0.4142 1.0000,-0.3839 1.0000,-0.3541 1.0000,-0.3249 1.0000,-0.2962 1.0000,-0.2679 1.0000,-0.2401 1.0000,-0.2126 1.0000,-0.1853 1.0000,-0.1584 1.0000,-0.1317 1.0000,-0.1051 1.0000,-0.0787 1.0000,-0.0524 1.0000,-0.0262"/></defs><use href="#shapeinf" transform="scale(12)" stroke-width="0.33333" stroke="#64cef9"/><use href="#shapeinf" transform="scale(25)" stroke-width="0.16000" stroke="#339bd4"/><use href="#shapeinf" transform="scale(38)" stroke-width="0.10526" stroke="#2563eb"/><use href="#shapeinf" transform="scale(51)" stroke-width="0.07843" stroke="#2354b2"/><use href="#shapeinf" transform="scale(64)" stroke-width="0.06250" stroke="#153d87"/><use href="#shapeinf" transform="scale(77)" stroke-width="0.05195" stroke="#19315d"/></svg>
+          <figcaption><strong><i>p</i> = ∞</strong><b>94% TPR</b><small>AUC 0.9728 · 97% accuracy</small></figcaption></figure>
+      </div>
+      <p class="note">Contours drawn from the ℓ<sub>p</sub> formula in <a href="report.pdf#page=3">Fig. 1</a>. Detection rates at 1% FPR, AUC and accuracy come from the separate 100-image experiment in <a href="report.pdf#page=3">Table 1</a>.</p>
+    </div>
+  </section>
+  </main>
+  <footer class="footer">
+    <div class="content has-text-centered">
+      <p>Wen et al. · <a href="https://arxiv.org/abs/2305.20030">Tree-Ring Watermarks</a> · <a href="https://github.com/YuxinWenRick/tree-ring-watermark">Official code</a><br>
+      Fernandez et al. · <a href="https://arxiv.org/abs/2509.15208">Geometric Image Synchronization with Deep Watermarking</a> · <a href="https://github.com/facebookresearch/wmar">SyncSeal code</a></p>
+      <p>Adapted from the <a href="https://eliahuhorwitz.github.io/Academic-project-page-template/">Academic Project Page Template</a> by Eliahu Horwitz and <a href="https://nerfies.github.io/">Nerfies</a>.<br>
+      Page layout and interactive comparisons licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
