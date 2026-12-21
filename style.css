@@ -29,3 +29,24 @@
 }
 @media(max-width:405px){.site-header{padding-inline:14px;gap:8px;justify-content:space-between}.site-header nav{gap:9px}.course-project{grid-template-columns:72px minmax(0,1fr);padding:12px;gap:11px}}
 @media(max-width:380px){.site-header{justify-content:center}.course-project{grid-template-columns:60px minmax(0,1fr)}.course-project .paper-links{gap:9px}}
+
+.internship{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:20px}
+.org-logo{display:grid;place-items:center;aspect-ratio:1;background:#fff;border:1px solid #14263a10;border-radius:11px;overflow:hidden}
+.org-logo img{display:block;width:74%;height:auto}
+.org-roboparty img{width:67%}
+.org-hkpc img{width:86%}
+/* Frame the AIR monogram in the institute's 463 × 66 header lockup. */
+.org-air img{width:81%;height:auto;aspect-ratio:126/66;object-fit:cover;object-position:19.88% center}
+@media(max-width:760px){
+  .internship{grid-template-columns:68px minmax(0,1fr);gap:15px;padding:14px}
+}
+@media(max-width:510px){
+  .internship{grid-template-columns:58px minmax(0,1fr);gap:13px;align-items:start;padding:14px}
+  .org-logo{margin-top:2px;border-radius:9px}
+  .internship h3{line-height:1.35}
+  .internship p{font-size:13px;line-height:1.5}
+}
+@media(max-width:380px){
+  .internship{grid-template-columns:50px minmax(0,1fr);gap:10px;padding:12px}
+  .internship h3{font-size:15px}
+}
