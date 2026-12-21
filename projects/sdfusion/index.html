@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Shape Generation with Latent Diffusion | Yuk-Kit Hou</title>
+<meta name="description" content="Explore 64 chair meshes generated from Gaussian noise with a vector-quantized autoencoder and 3D latent diffusion.">
+<meta property="og:title" content="3D Shape Generation with Latent Diffusion">
+<meta property="og:image" content="static/images/b28.webp">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="static/css/template.css">
+<link rel="stylesheet" href="static/css/page.css">
+<script defer src="static/js/samples.js"></script>
+<script defer src="static/js/viewer.js"></script>
+</head>
+<body>
+<main>
+<section class="hero"><div class="hero-body"><div class="container has-text-centered">
+<h1 class="publication-title title">3D Shape Generation with Latent Diffusion<span>Learning Discrete Signed Distance Representations for 3D Shape Synthesis</span></h1>
+<div class="publication-authors"><span class="author-block"><a href="https://oscarhouhyk.github.io/Oscarhouhyk/">Yuk-Kit Hou</a></span><span class="author-block">Jiaqi He</span> <span class="affiliation">Peking University</span></div>
+<p class="course" style="text-wrap:balance">Geometry Computing <span>·</span> Final&nbsp;Project <span>·</span> Spring&nbsp;2025</p>
+<p class="origin"><a href="https://arxiv.org/abs/2212.04493">SDFusion</a> by Cheng et al. (<a href="https://github.com/yccyenchicheng/SDFusion">official code</a>) learns to generate 3D shapes by denoising a compact representation of a signed distance field. We adapt this approach to generate chairs from random noise and study how well the model preserves thin legs, armrests and curved supports.</p>
+<div class="publication-links">
+<a class="button is-dark" href="https://github.com/Oscarhouhyk/Geometry-Computing-Final-Project"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Our code</a>
+<a class="button is-dark" href="#results"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2 2 7v10l10 5 10-5V7zM2 7l10 5 10-5M12 12v10"/></svg>3D gallery</a>
+</div></div></div></section>
+<section class="teaser" aria-label="Selected chair meshes"><div class="showcase">
+<div id="lineup"><a href="#results" data-model="b28" aria-label="Inspect cantilever chair, sample 0028"><img alt="Cantilever chair" src="static/images/b28.webp"><canvas aria-hidden="true"></canvas></a>
+<a href="#results" data-model="b61" aria-label="Inspect open armchair, sample 0061"><img alt="Open armchair" src="static/images/b61.webp"><canvas aria-hidden="true"></canvas></a>
+<a href="#results" data-model="b39" aria-label="Inspect club chair, sample 0039"><img alt="Club chair" src="static/images/b39.webp"><canvas aria-hidden="true"></canvas></a>
+<a href="#results" data-model="b22" aria-label="Inspect side chair, sample 0022"><img alt="Side chair" src="static/images/b22.webp"><canvas aria-hidden="true"></canvas></a>
+<a href="#results" data-model="b55" aria-label="Inspect shell chair, sample 0055"><img alt="Shell chair" src="static/images/b55.webp"><canvas aria-hidden="true"></canvas></a>
+<a href="#results" data-model="b04" aria-label="Inspect dining chair, sample 0004"><img alt="Dining chair" src="static/images/b04.webp"><canvas aria-hidden="true"></canvas></a></div>
+<div class="hero-caption"><button id="motion" class="plain" aria-label="Pause rotation">Ⅱ Pause</button><span>Select a chair to explore its 3D mesh.</span></div>
+</div></section>
+<section class="section hero is-light" id="overview"><div class="container">
+<h2 class="title is-3">Overview</h2>
+<p class="intro">A signed distance field (SDF) stores the distance to the nearest surface at each grid point. Its sign tells us whether a point lies inside or outside the object. In the cross section below, the seat and backrest appear where the field changes sign. Move the slice toward the edge to find the thin frame.</p>
+<figure class="slice-demo">
+<div class="diagram-chair"><img src="static/images/b28.webp" alt="Generated cantilever chair, sample 0028"></div>
+<div class="slice-panel"><img id="field" width="192" height="192" src="static/images/slice32.png" alt="Side section through the generated signed distance field"><div class="key"><span>Inside</span><i></i><span>Outside</span></div></div>
+<figcaption><label for="cross">SDF cross section</label><span>Sample 0028 · 64³ grid</span><input type="range" id="cross" min="0" max="63" value="32"><output id="position" for="cross">Slice 33 of 64</output></figcaption>
+</figure></div></section>
+<section class="section"><div class="container">
+<h2 class="title is-3">Method</h2>
+<p class="intro">We train on the chair category of ShapeNetCore.v1. We use <a href="https://github.com/octree-nn/octfusion">OctFusion</a> for mesh repair, SDF conversion and the train/test split, then load the 64³ fields with the SDFusion data loader.</p>
+<figure class="pipeline">
+<a href="static/images/method.svg" aria-label="Open the full-size architecture diagram" title="View full size">
+<picture><source media="(max-width:720px)" srcset="static/images/method-mobile.svg" width="680" height="1435">
+<img src="static/images/method.svg" width="1440" height="798" alt="The VQ-VAE compresses a 64 cubed distance field to an 8 cubed latent grid. A time-conditioned 3D U-Net denoises a latent at resolutions 8, 4 and 2 with skip connections. A decoder and Marching Cubes recover the surface.">
+</picture>
+</a>
+<figcaption><strong>Shape generation pipeline.</strong> We train the autoencoder first and freeze it while learning the latent diffusion model. Sampling starts from Gaussian noise. The decoder turns the denoised codes into a signed distance field, and Marching Cubes extracts its zero level set. <a href="static/images/method.svg">View full size ↗</a></figcaption></figure>
+</div></section>
+<section class="section hero is-light"><div class="container">
+<h2 class="title is-3">Learning Compact Shape Representations</h2>
+<p class="intro">A vector-quantized autoencoder (VQ-VAE) compresses a 64³ field into an 8³ grid of eight-dimensional vectors. At each grid location, the quantizer selects the nearest of <a href="https://github.com/Oscarhouhyk/Geometry-Computing-Final-Project/blob/f8b24b81619ccf10a52cb1381a4651082d6dabc0/configs/vqvae_chair64.yaml">512 learned codes</a>. We update the codebook with an exponential moving average (EMA).</p>
+<p class="intro">The reconstruction loss measures how closely the decoder reproduces the input field. A commitment penalty keeps each encoder output close to its chosen code.</p>
+<div class="equation"><math display="block" aria-label="VQ loss equals mean squared reconstruction error plus beta times the mean squared distance of encoder outputs to the detached quantized codes"><msub><mi>ℒ</mi><mi>VQ</mi></msub><mo>=</mo><mi>mse</mi><mo>(</mo><mi>s</mi><mo>,</mo><mover><mi>s</mi><mo>^</mo></mover><mo>)</mo><mo>+</mo><mi>β</mi><mi>mse</mi><mo>(</mo><msub><mi>z</mi><mi>e</mi></msub><mo>,</mo><mi>sg</mi><mo>(</mo><msub><mi>z</mi><mi>q</mi></msub><mo>)</mo><mo>)</mo></math></div>
+<p class="note">Here <i>s</i> and <i>ŝ</i> are the input and reconstructed fields. The stop-gradient operator sg holds the selected code fixed in the commitment term, weighted by β = 0.25.</p>
+</div></section>
+<section class="section"><div class="container">
+<h2 class="title is-3">Latent Diffusion</h2>
+<p class="intro">We standardize each channel of the quantized grid using the training-set mean μ and standard deviation σ. Adding Gaussian noise to this normalized representation gives the U-Net a noisy latent at timestep <i>t</i>.</p>
+<div class="equation">
+<math display="block" aria-label="Normalize the quantized latent using its channel mean and standard deviation"><msub><mi>z</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>z</mi><mi>q</mi></msub><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></math>
+<math display="block" aria-label="The noisy latent is a weighted sum of the normalized latent and Gaussian noise"><msub><mi>z</mi><mi>t</mi></msub><mo>=</mo><msqrt><msub><mover><mi>α</mi><mo>¯</mo></mover><mi>t</mi></msub></msqrt><msub><mi>z</mi><mn>0</mn></msub><mo>+</mo><msqrt><mn>1</mn><mo>−</mo><msub><mover><mi>α</mi><mo>¯</mo></mover><mi>t</mi></msub></msqrt><mi>ε</mi></math>
+</div>
+<p class="intro">At a random step <i>t</i>, the network predicts the Gaussian noise ε added to the clean latent. The cumulative product ᾱ<sub>t</sub> controls how much of the original signal remains. The <a href="https://github.com/Oscarhouhyk/Geometry-Computing-Final-Project/blob/f8b24b81619ccf10a52cb1381a4651082d6dabc0/train_diffusion.py#L54-L57">training defaults</a> use a cosine schedule over 1,000 steps and maintain an EMA of the U-Net weights.</p>
+<div class="equation"><math display="block" aria-label="Mean squared noise prediction loss"><msub><mi>ℒ</mi><mtext>simple</mtext></msub><mo>=</mo><msub><mi>𝔼</mi><mrow><msub><mi>z</mi><mn>0</mn></msub><mo>,</mo><mi>ε</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>[</mo><mo>‖</mo><msub><mi>ε</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>z</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo>)</mo><mo>−</mo><mi>ε</mi><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup><mo>]</mo></math></div>
+<p class="note">At sampling time, the model reverses the normalization before decoding. The <a href="https://github.com/Oscarhouhyk/Geometry-Computing-Final-Project/blob/f8b24b81619ccf10a52cb1381a4651082d6dabc0/sample.py#L62-L67">sampler</a> maps each denoised vector back to its nearest code first.</p>
+</div></section>
+<section class="section hero is-light" id="results"><div class="container">
+<h2 class="title is-3">Generation Results</h2>
+<p class="intro">Explore all 64 generated chairs, from cantilever seats to upholstered armchairs. Drag to rotate and use the zoom controls to inspect each mesh before smoothing or repair.</p>
+<div class="gallery">
+<div class="viewer">
+<div class="viewer-top"><strong aria-live="polite" id="label">Sample 0028</strong><button id="reset" class="plain">Reset view</button></div>
+<div id="stage"><img alt="" src="static/images/b28.webp" id="poster"><canvas id="mesh" tabindex="0" aria-label="Chair mesh. Drag or use arrow keys to rotate, plus and minus to zoom."></canvas></div>
+<div class="tools"><button id="previous" aria-label="Previous sample">←</button><button id="minus" aria-label="Zoom out">−</button><button id="spin" aria-pressed="false">Rotate</button><button id="plus" aria-label="Zoom in">+</button><button id="next" aria-label="Next sample">→</button></div>
+<p id="info"></p>
+</div>
+<div class="picker"><div class="range"><span id="subset"></span><div><button id="back" aria-label="Previous thumbnails">‹</button><button id="forward" aria-label="Next thumbnails">›</button></div></div><div id="thumbs" role="group" aria-label="Choose a sample"></div></div>
+</div>
+<p class="note stats"><strong>57 of 64</strong> meshes form a single connected component. In <strong>61 of 64</strong>, the largest component accounts for at least 99% of the triangle surface area. <a href="mesh-statistics.csv" download>Mesh statistics (CSV)</a></p>
+</div></section>
+</main>
+<footer class="footer has-text-centered"><div class="container content">
+<p>Cheng et al. · <a href="https://arxiv.org/abs/2212.04493">SDFusion: Multimodal 3D Shape Completion, Reconstruction, and Generation</a> · <a href="https://github.com/yccyenchicheng/SDFusion">Official code</a></p>
+<p>Adapted from the <a href="https://eliahuhorwitz.github.io/Academic-project-page-template/">Academic Project Page Template</a> by Eliahu Horwitz and <a href="https://nerfies.github.io/">Nerfies</a>.<br>Page layout and interactive comparisons licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+</div></footer>
+</body></html>
